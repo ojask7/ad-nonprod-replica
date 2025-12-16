@@ -1,0 +1,28 @@
+# Data directory (contains exported/sanitized AD data)
+/data/
+
+# PowerShell temporary files
+*.swp
+*~
+.DS_Store
+
+# Logs
+*.log
+
+# Credentials (just in case)
+*.credentials
+*.secret
+*.key
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
+
+# Test results
+TestResults/
+*.trx
+
+# Backup files
+*.bak
+*.backup

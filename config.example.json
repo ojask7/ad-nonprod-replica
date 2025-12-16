@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "AD Sanitized Clone Configuration",
+  
+  "domains": {
+    "source": {
+      "domain": "domain.com",
+      "server": "dc01.domain.com",
+      "baseDN": "DC=domain,DC=com",
+      "credential": {
+        "method": "CurrentUser",
+        "comment": "Options: CurrentUser, Prompt, SecureFile"
+      }
+    },
+    "target": {
+      "domain": "dev.domain.com",
+      "server": "devdc01.dev.domain.com",
+      "baseDN": "DC=dev,DC=domain,DC=com",
+      "allowlist": ["dev.domain.com", "test.domain.com"],
+      "credential": {
+        "method": "CurrentUser"
+      }
+    }
+  },
+
+  "scope": {
+    "description": "Control what gets exported/imported",
+    "baseDNs": [
+      "OU=Corp,DC=domain,DC=com",
+      "OU=Apps,DC=domain,DC=com"
+    ],
+    "includeOUPatterns": [
+      ".*"
+    ],
+    "excludeOUPatterns": [
+      "OU=Deprecated,.*",
+      "OU=Archived,.*"
+    ],
+    "includeObjectTypes": ["OU", "User", "Group", "Contact"],
+    "excludeObjectTypes": [],
+    "groups": {
+      "includeByOU": true,
+      "includeByNamePatterns": [
+        "^APP-.*",
+        "^GRP-.*"
+      ],
+      "excludeByNamePatterns": [
+        "^Domain Admins$",
+        "^Enterprise Admins$",
+        "^Schema Admins$"
+      ]
+    },
+    "users": {
+      "includeByOU": true,
+      "includeByFilter": "(&(objectClass=user)(objectCategory=person))",
+      "excludeDisabled": false,
+      "excludeByNamePatterns": [
+        "^admin.*",
+        "^svc.*"
+      ]
+    },
+    "dependencies": {
+      "managerOutOfScope": "SetNull",
+      "comment_managerOutOfScope": "Options: SetNull, PullIntoScope, Skip",
+      "groupMemberOutOfScope": "SkipMember",
+      "comment_groupMemberOutOfScope": "Options: SkipMember, SkipGroup, PullIntoScope"
+    }
+  },
+
+  "attributes": {
+    "description": "Attribute handling rules",
+    "user": {
+      "export": [
+        "distinguishedName",
+        "samAccountName",
+        "userPrincipalName",
+        "mail",
+        "givenName",
+        "sn",
+        "displayName",
+        "department",
+        "title",
+        "manager",
+        "employeeId",
+        "telephoneNumber",
+        "mobile",
+        "ipPhone",
+        "officePhone",
+        "office",
+        "company",
+        "streetAddress",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "enabled",
+        "description",
+        "info",
+        "extensionAttribute1",
+        "extensionAttribute2",
+        "extensionAttribute3",
+        "extensionAttribute4",
+        "extensionAttribute5",
+        "extensionAttribute6",
+        "extensionAttribute7",
+        "extensionAttribute8",
+        "extensionAttribute9",
+        "extensionAttribute10",
+        "extensionAttribute11",
+        "extensionAttribute12",
+        "extensionAttribute13",
+        "extensionAttribute14",
+        "extensionAttribute15",
+        "proxyAddresses",
+        "thumbnailPhoto"
+      ],
+      "preserve": [
+        "department",
+        "title",
+        "office",
+        "company",
+        "city",
+        "state",
+        "postalCode",
+        "country",
+        "enabled"
+      ],
+      "scrub": [
+        "description",
+        "info",
+        "streetAddress",
+        "telephoneNumber",
+        "mobile",
+        "ipPhone",
+        "officePhone",
+        "employeeId",
+        "thumbnailPhoto",
+        "proxyAddresses"
+      ]
+    },
+    "group": {
+      "export": [
+        "distinguishedName",
+        "samAccountName",
+        "mail",
+        "groupScope",
+        "groupCategory",
+        "description",
+        "info",
+        "member"
+      ],
+      "preserve": [
+        "groupScope",
+        "groupCategory"
+      ],
+      "scrub": [
+        "description",
+        "info"
+      ]
+    }
+  },
+
+  "sanitization": {
+    "seed": 12345,
+    "preserveDeterminism": true,
+    "names": {
+      "generateRealistic": true,
+      "firstNamesFile": "assets/first-names.txt",
+      "lastNamesFile": "assets/last-names.txt"
+    },
+    "email": {
+      "targetDomain": "dev.domain.com",
+      "format": "{firstname}.{lastname}@{domain}",
+      "proxyAddresses": {
+        "replaceAll": true,
+        "format": "SMTP:{firstname}.{lastname}@{domain}"
+      }
+    },
+    "upn": {
+      "targetDomain": "dev.domain.com",
+      "format": "{firstname}.{lastname}@{domain}"
+    },
+    "employeeId": {
+      "format": "DEV{0:D6}",
+      "startNumber": 100000
+    },
+    "passwords": {
+      "length": 24,
+      "complexity": true,
+      "neverExportFromProd": true
+    }
+  },
+
+  "import": {
+    "batchSize": 100,
+    "retryAttempts": 3,
+    "retryDelaySeconds": 5,
+    "createOUsFirst": true,
+    "waitForReplication": true,
+    "replicationWaitSeconds": 10
+  },
+
+  "reporting": {
+    "formats": ["HTML", "Markdown", "JSON", "CSV"],
+    "outputPath": "data/reports",
+    "includeCharts": true,
+    "comparison": {
+      "compareLiveProd": false,
+      "compareAgainstSnapshot": true
+    },
+    "reports": {
+      "exportSummary": true,
+      "importSummary": true,
+      "reconciliation": true,
+      "dataHygiene": true,
+      "missingRelationships": true
+    }
+  },
+
+  "logging": {
+    "level": "Information",
+    "logToFile": true,
+    "logPath": "data/logs",
+    "logRetentionDays": 90
+  }
+}

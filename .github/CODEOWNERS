@@ -1,0 +1,20 @@
+# Code owners for AD Sanitized Clone repository
+# These users will be automatically requested for review when PRs are opened
+
+# Global owners
+* @iam-team
+
+# Module owners
+/src/ @iam-team @ad-admins
+
+# Scripts
+/scripts/ @iam-team
+
+# Documentation
+/docs/ @iam-team @technical-writers
+
+# Configuration
+config.example.json @iam-team @security-team
+
+# Tests
+/tests/ @iam-team @qa-team
