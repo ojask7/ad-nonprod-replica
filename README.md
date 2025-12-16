@@ -1,6 +1,6 @@
 # AD Sanitized Clone
 
-Production-ready system for cloning on-premises Active Directory domains with PII sanitization and strong safety guardrails.
+Production-ready system for cloning on-premises Active Directory domains with PII sanitization and strong safety guardrails to avoid any data propgation issues to non PROD 
 
 ## 🎯 Purpose
 
