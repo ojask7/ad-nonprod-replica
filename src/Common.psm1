@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -269,14 +269,21 @@ function Export-JsonData {
             Ensure-Directory -Path $directory
         }
         
-        $jsonParams = @{
-            Depth = 10
+        $jsonParams = @{ Depth = 10 }
+
+        if ($Compress) {
+            $jsonParams['Compress'] = $true
         }
-        
+
+        # Windows PowerShell 5.1 doesn't support -Indent on ConvertTo-Json.
+        # Keep pretty output by default, and only set -Indent when available.
         if (-not $Compress) {
-            $jsonParams['Indent'] = 2
+            $convertToJson = Get-Command ConvertTo-Json -ErrorAction SilentlyContinue
+            if ($convertToJson -and $convertToJson.Parameters.ContainsKey('Indent')) {
+                $jsonParams['Indent'] = 2
+            }
         }
-        
+
         $json = $Data | ConvertTo-Json @jsonParams
         $json | Set-Content -Path $OutputPath -Encoding UTF8
         

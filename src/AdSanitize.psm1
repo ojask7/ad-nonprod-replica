@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -267,10 +267,20 @@ function Invoke-UserSanitization {
         
         # Preserve safe attributes
         foreach ($attr in $preserveAttributes) {
-            if ($user.PSObject.Properties.Name -contains $attr -or $user.ContainsKey($attr)) {
-                $value = if ($user -is [hashtable]) { $user[$attr] } else { $user.$attr }
-                if ($null -ne $value) {
-                    $sanitizedUser[$attr] = $value
+            if ($user -is [hashtable]) {
+                if ($user.ContainsKey($attr)) {
+                    $value = $user[$attr]
+                    if ($null -ne $value) {
+                        $sanitizedUser[$attr] = $value
+                    }
+                }
+            }
+            else {
+                if ($user.PSObject.Properties.Name -contains $attr) {
+                    $value = $user.$attr
+                    if ($null -ne $value) {
+                        $sanitizedUser[$attr] = $value
+                    }
                 }
             }
         }
@@ -342,10 +352,20 @@ function Invoke-GroupSanitization {
         
         # Preserve attributes
         foreach ($attr in $preserveAttributes) {
-            if ($group.PSObject.Properties.Name -contains $attr -or $group.ContainsKey($attr)) {
-                $value = if ($group -is [hashtable]) { $group[$attr] } else { $group.$attr }
-                if ($null -ne $value) {
-                    $sanitizedGroup[$attr] = $value
+            if ($group -is [hashtable]) {
+                if ($group.ContainsKey($attr)) {
+                    $value = $group[$attr]
+                    if ($null -ne $value) {
+                        $sanitizedGroup[$attr] = $value
+                    }
+                }
+            }
+            else {
+                if ($group.PSObject.Properties.Name -contains $attr) {
+                    $value = $group.$attr
+                    if ($null -ne $value) {
+                        $sanitizedGroup[$attr] = $value
+                    }
                 }
             }
         }
