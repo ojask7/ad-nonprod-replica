@@ -507,7 +507,7 @@ Get-Module -ListAvailable ActiveDirectory
 ### Issue: "Requires PowerShell 7"
 
 **Symptoms:**
-- Error: "#Requires -Version 7.0"
+- Error: "#Requires -Version 7.0" (fixed: scripts/modules now support Windows PowerShell 5.1+)
 - Scripts won't run
 
 **Solutions:**
