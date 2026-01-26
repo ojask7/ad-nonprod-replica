@@ -7,7 +7,7 @@ Thank you for your interest in improving the AD Sanitized Clone system!
 1. **Fork the repository** (or create a feature branch if you have write access)
 2. **Set up your development environment**:
    - Windows Server or Windows 10/11 with RSAT
-   - PowerShell 7.0+
+   - Windows PowerShell 5.1+ (included with Windows) or PowerShell 7+
    - Active Directory PowerShell module
    - Pester 5.0+ for testing
 

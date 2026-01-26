@@ -25,12 +25,21 @@ Clone an on-prem Active Directory domain (PROD: `domain.com`) into a DEV domain 
 
 ### Prerequisites
 
-- **Windows Server** with RSAT installed
-- **PowerShell 7.0+**
-- **Active Directory PowerShell Module**
+- **Windows Server** or **Windows 10/11** with RSAT installed
+- **Windows PowerShell 5.1+** (included with Windows 10/11 and Server 2016+)
+- **Active Directory PowerShell Module** (from RSAT)
 - Domain credentials with:
   - Read access to source domain
   - Admin access to target domain
+
+### Supported PowerShell Versions
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Windows PowerShell 5.1 | ✅ Supported | Recommended for production use |
+| PowerShell 7.x | ✅ Supported | Also works if you prefer PS7 |
+
+> **Note:** This tool is designed to run on Windows PowerShell 5.1 which is available by default on Windows. PowerShell 7 is NOT required.
 
 ### Basic Usage
 

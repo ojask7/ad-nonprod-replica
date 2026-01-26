@@ -504,10 +504,10 @@ Import-Module ActiveDirectory
 Get-Module -ListAvailable ActiveDirectory
 ```
 
-### Issue: "Requires PowerShell 7"
+### Issue: "PowerShell version too old"
 
 **Symptoms:**
-- Error: "#Requires -Version 7.0" (fixed: scripts/modules now support Windows PowerShell 5.1+)
+- Error: "The script cannot be run because it requires at least PowerShell version 5.1"
 - Scripts won't run
 
 **Solutions:**
@@ -515,13 +515,33 @@ Get-Module -ListAvailable ActiveDirectory
 # 1. Check version
 $PSVersionTable.PSVersion
 
-# 2. Install PowerShell 7
-# Download from: https://github.com/PowerShell/PowerShell/releases
+# 2. Windows PowerShell 5.1 is included with Windows 10/11 and Windows Server 2016+
+# If you see version < 5.1, you need to update Windows or install WMF 5.1
 
-# 3. Run with pwsh (not powershell)
-pwsh
+# 3. Run from Windows PowerShell (not PowerShell Core 6.x)
+# Use the 'Windows PowerShell' application (powershell.exe)
 cd /path/to/ad-sanitized-clone/scripts
 .\Export-Prod.ps1 -ConfigPath ..\config.json
+
+# Note: PowerShell 7 is NOT required - Windows PowerShell 5.1 works fine
+```
+
+### Installing Required Components for Windows PowerShell 5.1
+
+```powershell
+# 1. Install RSAT AD Tools (Windows 10/11)
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+
+# 1. Install RSAT AD Tools (Windows Server)
+Install-WindowsFeature RSAT-AD-PowerShell
+
+# 2. Install Pester 5 (for running tests)
+Install-Module -Name Pester -MinimumVersion 5.0 -Force -SkipPublisherCheck
+
+# 3. Verify everything is installed
+$PSVersionTable.PSVersion                    # Should be 5.1.x or 7.x
+Get-Module -ListAvailable ActiveDirectory    # Should show ActiveDirectory module
+Get-Module -ListAvailable Pester             # Should show Pester 5.x
 ```
 
 ## Getting Help

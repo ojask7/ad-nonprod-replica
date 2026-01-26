@@ -378,7 +378,7 @@ This repository serves as:
 ## 🙏 Acknowledgments
 
 Built with:
-- PowerShell 7
+- Windows PowerShell 5.1+ (also compatible with PowerShell 7+)
 - Active Directory PowerShell Module
 - Pester Testing Framework
 - Markdown documentation

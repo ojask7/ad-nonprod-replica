@@ -8,14 +8,70 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  # Test with Windows PowerShell 5.1 (primary target)
+  test-ps51:
+    name: Test (Windows PowerShell 5.1)
     runs-on: windows-latest
     
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Install PowerShell modules
+    - name: Install Pester module
+      shell: powershell
+      run: |
+        Set-PSRepository PSGallery -InstallationPolicy Trusted
+        Install-Module -Name Pester -MinimumVersion 5.0 -Force -SkipPublisherCheck
+        
+    - name: Display PowerShell version
+      shell: powershell
+      run: |
+        Write-Host "PowerShell Version:"
+        $PSVersionTable
+        Write-Host ""
+        Write-Host "Pester Version:"
+        Get-Module -ListAvailable Pester | Select-Object Name, Version
+        
+    - name: Run smoke test
+      shell: powershell
+      run: |
+        .\scripts\SmokeTest-PS51.ps1 -SkipAdModule
+        
+    - name: Run Pester tests
+      shell: powershell
+      run: |
+        $config = New-PesterConfiguration
+        $config.Run.Path = 'tests'
+        $config.Run.PassThru = $true
+        $config.Output.Verbosity = 'Detailed'
+        $config.CodeCoverage.Enabled = $false
+        $config.TestResult.Enabled = $true
+        $config.TestResult.OutputFormat = 'JUnitXml'
+        $config.TestResult.OutputPath = 'testResults-PS51.xml'
+        
+        $result = Invoke-Pester -Configuration $config
+        
+        if ($result.FailedCount -gt 0) {
+          throw "$($result.FailedCount) tests failed."
+        }
+        
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-ps51
+        path: testResults-PS51.xml
+
+  # Test with PowerShell 7 (cross-version compatibility)
+  test-ps7:
+    name: Test (PowerShell 7)
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Install Pester module
       shell: pwsh
       run: |
         Set-PSRepository PSGallery -InstallationPolicy Trusted
@@ -24,7 +80,11 @@ jobs:
     - name: Display PowerShell version
       shell: pwsh
       run: |
+        Write-Host "PowerShell Version:"
         $PSVersionTable
+        Write-Host ""
+        Write-Host "Pester Version:"
+        Get-Module -ListAvailable Pester | Select-Object Name, Version
         
     - name: Run Pester tests
       shell: pwsh
@@ -36,7 +96,7 @@ jobs:
         $config.CodeCoverage.Enabled = $false
         $config.TestResult.Enabled = $true
         $config.TestResult.OutputFormat = 'JUnitXml'
-        $config.TestResult.OutputPath = 'testResults.xml'
+        $config.TestResult.OutputPath = 'testResults-PS7.xml'
         
         $result = Invoke-Pester -Configuration $config
         
@@ -44,16 +104,38 @@ jobs:
           throw "$($result.FailedCount) tests failed."
         }
         
-    - name: Publish test results
-      uses: EnricoMi/publish-unit-test-result-action/composite@v2
-      if: always()
-      with:
-        files: testResults.xml
-        check_name: 'Pester Test Results'
-        
     - name: Upload test results
       uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: test-results
-        path: testResults.xml
+        name: test-results-ps7
+        path: testResults-PS7.xml
+
+  # Publish combined test results
+  publish-results:
+    name: Publish Test Results
+    needs: [test-ps51, test-ps7]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: Download PS5.1 results
+      uses: actions/download-artifact@v4
+      with:
+        name: test-results-ps51
+        path: results
+      continue-on-error: true
+        
+    - name: Download PS7 results
+      uses: actions/download-artifact@v4
+      with:
+        name: test-results-ps7
+        path: results
+      continue-on-error: true
+        
+    - name: Publish test results
+      uses: EnricoMi/publish-unit-test-result-action@v2
+      if: always()
+      with:
+        files: results/*.xml
+        check_name: 'Pester Test Results'

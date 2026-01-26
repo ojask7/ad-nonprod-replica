@@ -6,8 +6,8 @@ This runbook provides step-by-step procedures for operating the AD Sanitized Clo
 
 Before starting, ensure you have:
 
-- [ ] Windows Server with RSAT installed
-- [ ] PowerShell 7.0 or later
+- [ ] Windows Server or Windows 10/11 with RSAT installed
+- [ ] Windows PowerShell 5.1 or later (included with Windows)
 - [ ] Active Directory PowerShell module
 - [ ] Read access to source domain (PROD)
 - [ ] Admin access to target domain (DEV)

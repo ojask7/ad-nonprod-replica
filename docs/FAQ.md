@@ -25,8 +25,8 @@ No. This performs one-time clones. To refresh DEV with updated PROD data, run th
 
 ### What are the prerequisites?
 
-- Windows Server with RSAT
-- PowerShell 7.0+
+- Windows Server or Windows 10/11 with RSAT
+- Windows PowerShell 5.1+ (included with Windows) or PowerShell 7+
 - Active Directory PowerShell module
 - Network access to both PROD and DEV domain controllers
 - Appropriate permissions (read on PROD, admin on DEV)
@@ -36,7 +36,7 @@ No. This performs one-time clones. To refresh DEV with updated PROD data, run th
 1. Clone or download this repository
 2. Copy `config.example.json` to `config.json`
 3. Edit `config.json` with your domain settings
-4. Run from PowerShell 7+
+4. Run from Windows PowerShell 5.1+ (or PowerShell 7+)
 
 ### Do I need to install anything on domain controllers?
 
