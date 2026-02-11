@@ -2,6 +2,26 @@
 
 This guide helps diagnose and resolve common issues with the AD Sanitized Clone system.
 
+## First-Time Setup: Unblocking Downloaded Files
+
+If you downloaded this repository as a ZIP file from GitHub, Windows marks all files as "blocked" for security. You MUST unblock them before running:
+
+```powershell
+# Run this from the repository root directory (as Administrator)
+Get-ChildItem -Path . -Recurse | Unblock-File
+
+# Or unblock individual scripts
+Unblock-File -Path .\scripts\Export-Prod.ps1
+Unblock-File -Path .\scripts\Sanitize.ps1
+Unblock-File -Path .\scripts\Import-Dev.ps1
+# ... etc
+```
+
+**Symptoms of blocked files:**
+- Security warning prompts when running scripts
+- Parser errors like "The string is missing the terminator"
+- Unexpected syntax errors in otherwise valid scripts
+
 ## General Troubleshooting Steps
 
 1. **Check logs**: `data/logs/<RunId>/run.log`
