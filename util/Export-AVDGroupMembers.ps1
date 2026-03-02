@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-#Requires -Modules ActiveDirectory, ImportExcel
+#Requires -Modules ActiveDirectory
 
 <#
 .SYNOPSIS
@@ -87,11 +87,21 @@ function Get-SafeSheetName {
 # ─── Dependency check ───────────────────────────────────────────────────────
 
 if (-not (Get-Module -ListAvailable -Name ImportExcel)) {
-    Write-Status "ImportExcel module not found. Installing from PSGallery..." -Level Warn
-    Install-Module -Name ImportExcel -Scope CurrentUser -Force -ErrorAction Stop
-    Write-Status "ImportExcel installed successfully." -Level Success
+    Write-Status "ImportExcel module is required but not installed." -Level Error
+    Write-Status "Install it manually after verifying the package:" -Level Warn
+    Write-Host ""
+    Write-Host "  # 1. Ensure TLS 1.2 (required for PSGallery)" -ForegroundColor Gray
+    Write-Host "  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "  # 2. (Optional) Verify the module before installing" -ForegroundColor Gray
+    Write-Host "  Find-Module ImportExcel | Select-Object Name, Version, Author, PublishedDate" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "  # 3. Install for current user only" -ForegroundColor Gray
+    Write-Host "  Install-Module -Name ImportExcel -Scope CurrentUser -Force" -ForegroundColor Gray
+    Write-Host ""
+    throw "Missing required module 'ImportExcel'. See instructions above to install."
 }
-Import-Module ImportExcel -Force
+Import-Module ImportExcel -ErrorAction Stop
 
 # ─── Resolve output path ────────────────────────────────────────────────────
 
